@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бронирование переговорных — Astana Hub</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>📅 Переговорные</h1>
+        </div>
+        <div class="nav-menu">
+            <a href="#" class="nav-link active" data-page="dashboard">Главная</a>
+            <a href="#" class="nav-link" data-page="search">Поиск</a>
+            <a href="#" class="nav-link" data-page="bookings">Мои брони</a>
+            <a href="#" class="nav-link" data-page="calendar">Календарь</a>
+            <a href="#" class="nav-link" data-page="admin">Админ</a>
+        </div>
+        <div class="nav-user">
+            <span>Алексей Иванов</span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page active">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <h2>Добро пожаловать, Алексей!</h2>
+                <p>Сегодня: Суббота, 14 марта 2026 • БЦ «Astana Hub» • UTC+5</p>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <button class="btn btn-primary" onclick="showAvailableNow()">
+                    🕐 Свободно сейчас
+                </button>
+                <button class="btn btn-secondary" onclick="showPage('search')">
+                    🔍 Найти комнату
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">6</div>
+                    <div class="stat-label">Всего комнат</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">Доступно сейчас</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">2</div>
+                    <div class="stat-label">Мои активные брони</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">68%</div>
+                    <div class="stat-label">Загрузка сегодня</div>
+                </div>
+            </div>
+
+            <!-- Office Map -->
+            <div class="section">
+                <div class="section-header">
+                    <h3>Карта офиса</h3>
+                    <div class="legend">
+                        <span class="legend-item"><span class="dot available"></span> Свободна</span>
+                        <span class="legend-item"><span class="dot occupied"></span> Занята</span>
+                        <span class="legend-item"><span class="dot maintenance"></span> Обслуживание</span>
+                    </div>
+                </div>
+                <div class="office-map" id="officeMap">
+                    <!-- Rooms will be rendered here by JS -->
+                </div>
+            </div>
+
+            <!-- Active Bookings -->
+            <div class="section">
+                <div class="section-header">
+                    <h3>Активные брони</h3>
+                    <a href="#" onclick="showPage('bookings')" class="link">Все брони →</a>
+                </div>
+                <div id="activeBookings" class="bookings-list">
+                    <!-- Bookings will be rendered here by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Page -->
+        <div id="search-page" class="page">
+            <h2>Поиск переговорных комнат</h2>
+
+            <div class="search-filters">
+                <div class="filter-group">
+                    <label>Дата</label>
+                    <input type="date" id="searchDate" class="input">
+                </div>
+                <div class="filter-group">
+                    <label>Время начала</label>
+                    <input type="time" id="searchStartTime" class="input" value="14:00">
+                </div>
+                <div class="filter-group">
+                    <label>Время окончания</label>
+                    <input type="time" id="searchEndTime" class="input" value="15:00">
+                </div>
+                <div class="filter-group">
+                    <label>Вместимость</label>
+                    <select id="searchCapacity" class="input">
+                        <option value="">Любая</option>
+                        <option value="4">4+ мест</option>
+                        <option value="8">8+ мест</option>
+                        <option value="12">12+ мест</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Оборудование</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="filterTV"> ТВ/Проектор</label>
+                        <label><input type="checkbox" id="filterWhiteboard"> Доска</label>
+                        <label><input type="checkbox" id="filterVideoConf"> Видеоконференция</label>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="searchRooms()">Найти</button>
+            </div>
+
+            <div id="searchResults" class="rooms-grid">
+                <!-- Search results will be rendered here -->
+            </div>
+        </div>
+
+        <!-- Bookings Page -->
+        <div id="bookings-page" class="page">
+            <h2>Мои бронирования</h2>
+
+            <div class="tabs">
+                <button class="tab active" onclick="filterBookings('all')">Все</button>
+                <button class="tab" onclick="filterBookings('active')">Активные</button>
+                <button class="tab" onclick="filterBookings('upcoming')">Предстоящие</button>
+                <button class="tab" onclick="filterBookings('past')">История</button>
+            </div>
+
+            <div id="bookingsList" class="bookings-list">
+                <!-- Bookings will be rendered here -->
+            </div>
+        </div>
+
+        <!-- Calendar Page -->
+        <div id="calendar-page" class="page">
+            <h2>Календарь бронирований</h2>
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <button onclick="changeMonth(-1)">←</button>
+                    <h3 id="currentMonth">Март 2026</h3>
+                    <button onclick="changeMonth(1)">→</button>
+                </div>
+                <div id="calendar" class="calendar-grid">
+                    <!-- Calendar will be rendered here -->
+                </div>
+            </div>
+            <div id="dayBookings" class="section">
+                <h3>Бронирования на выбранный день</h3>
+                <div id="dayBookingsList"></div>
+            </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div id="admin-page" class="page">
+            <h2>Панель администратора</h2>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showAdminTab('rooms')">Комнаты</button>
+                <button class="tab" onclick="showAdminTab('analytics')">Аналитика</button>
+                <button class="tab" onclick="showAdminTab('users')">Пользователи</button>
+            </div>
+
+            <!-- Rooms Management -->
+            <div id="admin-rooms" class="admin-tab active">
+                <div class="section-header">
+                    <h3>Управление комнатами</h3>
+                    <button class="btn btn-primary" onclick="showAddRoomModal()">+ Добавить комнату</button>
+                </div>
+                <div id="adminRoomsList" class="table-container">
+                    <!-- Rooms table will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Analytics -->
+            <div id="admin-analytics" class="admin-tab">
+                <h3>Аналитика использования</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">156</div>
+                        <div class="stat-label">Броней за месяц</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">72%</div>
+                        <div class="stat-label">Средняя загрузка</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Пустых броней</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">3.8</div>
+                        <div class="stat-label">Средняя оценка</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="usageChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Users Management -->
+            <div id="admin-users" class="admin-tab">
+                <h3>Управление пользователями</h3>
+                <div id="adminUsersList"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for Booking -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Забронировать комнату</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modalRoomInfo"></div>
+                <form id="bookingForm">
+                    <div class="form-group">
+                        <label>Дата</label>
+                        <input type="date" id="bookingDate" class="input" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Начало</label>
+                            <input type="time" id="bookingStartTime" class="input" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Окончание</label>
+                            <input type="time" id="bookingEndTime" class="input" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Цель встречи</label>
+                        <textarea id="bookingPurpose" class="input" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Участники</label>
+                        <input type="number" id="bookingParticipants" class="input" min="1" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+                <button class="btn btn-primary" onclick="confirmBooking()">Забронировать</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
